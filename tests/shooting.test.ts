@@ -24,11 +24,12 @@ describe('Golden Feathers', () => {
     expect(run.goblins).toHaveLength(0);
   });
 
-  it('fire by themselves at a goblin on phones', () => {
+  it('fire by themselves straight up on phones, so the goose has to line up', () => {
     const run = quietRun();
-    spawnGoblin(run, 300, 100);
+    spawnGoblin(run, run.goose.x, 100);
+    spawnGoblin(run, 320, 100);
     play(run, 1.5, { autoFire: true });
-    expect(run.goblins).toHaveLength(0);
+    expect(run.goblins.map((g) => g.x > 250)).toEqual([true]);
   });
 
   it('are not fired when the player is not shooting', () => {

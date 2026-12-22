@@ -5,12 +5,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function target(run: Run, intent: Intent): Point | undefined {
   if (intent.shoot && intent.aim) return intent.aim;
-  if (!intent.autoFire) return undefined;
-  let nearest: Point | undefined;
-  for (const g of run.goblins) {
-    if (g.y >= 0 && (!nearest || distance(g, run.goose) < distance(nearest, run.goose))) nearest = g;
-  }
-  return nearest;
+  return intent.autoFire ? { x: run.goose.x, y: 0 } : undefined;
 }
 
 export function shoot(run: Run, intent: Intent, dt: number, events: RunEvent[]) {
