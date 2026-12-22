@@ -1,8 +1,9 @@
 import { GOBLIN, NEST, WORLD } from './config';
-import type { Point, Run } from './types';
+import { eggsInNest } from './eggs';
+import type { Goblin, Point, Run, RunEvent } from './types';
 
 export function spawnGoblin(run: Run, x: number, y: number) {
-  const goblin = { id: run.nextId++, x, y };
+  const goblin: Goblin = { id: run.nextId++, x, y };
   run.goblins.push(goblin);
   return goblin;
 }
@@ -25,6 +26,26 @@ export function approach(from: Point, to: Point, reach: number) {
   from.y += dy * part;
 }
 
-export function moveGoblins(run: Run, dt: number) {
-  for (const goblin of run.goblins) approach(goblin, NEST, GOBLIN.speed * dt);
+export function moveGoblins(run: Run, dt: number, events: RunEvent[]) {
+  const reach = GOBLIN.speed * dt;
+  run.goblins = run.goblins.filter((goblin) => {
+    const { egg } = goblin;
+    if (egg) {
+      goblin.y -= reach;
+      if (goblin.y > -GOBLIN.radius) return true;
+      egg.at = 'lost';
+      events.push({ type: 'eggLost' });
+      return false;
+    }
+    approach(goblin, NEST, reach);
+    if (Math.hypot(goblin.x - NEST.x, goblin.y - NEST.y) < GOBLIN.radius) take(goblin, eggsInNest(run)[0], events);
+    return true;
+  });
+}
+
+function take(goblin: Goblin, egg: Goblin['egg'], events: RunEvent[]) {
+  if (!egg) return;
+  egg.at = 'goblin';
+  goblin.egg = egg;
+  events.push({ type: 'eggTaken' });
 }

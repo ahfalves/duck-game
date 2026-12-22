@@ -13,9 +13,18 @@ export interface Intent {
   autoFire?: boolean;
 }
 
-export type RunEvent = { type: 'shot' } | { type: 'goblinHit' };
+export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggLost' | 'gameOver' };
 
-export interface Goblin extends Point { id: number }
+export interface Goblin extends Point {
+  id: number;
+  /** The egg a Carrier is holding. */
+  egg?: Egg;
+}
+
+export interface Egg extends Point {
+  id: number;
+  at: 'nest' | 'goblin' | 'lost';
+}
 
 export interface Feather extends Point { vx: number; vy: number }
 
@@ -23,6 +32,8 @@ export interface Run {
   goose: Point;
   goblins: Goblin[];
   feathers: Feather[];
+  eggs: Egg[];
+  over: boolean;
   fireIn: number;
   spawnIn: number;
   spawnEvery: number;
