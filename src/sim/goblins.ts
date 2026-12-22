@@ -1,6 +1,6 @@
 import { GOBLIN, NEST, WORLD } from './config';
 import { eggsInNest } from './eggs';
-import type { Goblin, Point, Run, RunEvent } from './types';
+import type { Egg, Goblin, Point, Run, RunEvent } from './types';
 
 export function spawnGoblin(run: Run, x: number, y: number) {
   const goblin: Goblin = { id: run.nextId++, x, y };
@@ -37,10 +37,22 @@ export function moveGoblins(run: Run, dt: number, events: RunEvent[]) {
       events.push({ type: 'eggLost' });
       return false;
     }
-    approach(goblin, NEST, reach);
-    if (Math.hypot(goblin.x - NEST.x, goblin.y - NEST.y) < GOBLIN.radius) take(goblin, eggsInNest(run)[0], events);
+    const prey = nearestPrey(run, goblin);
+    approach(goblin, prey.at, reach);
+    if (Math.hypot(goblin.x - prey.at.x, goblin.y - prey.at.y) < GOBLIN.radius) take(goblin, prey.egg, events);
     return true;
   });
+}
+
+/** The closest place with an egg to steal; an empty Nest if there is none. */
+function nearestPrey(run: Run, from: Point): { at: Point; egg?: Egg } {
+  const places: { at: Point; egg?: Egg }[] = run.eggs
+    .filter((e) => e.at === 'fallen')
+    .map((egg) => ({ at: egg, egg }));
+  const [nested] = eggsInNest(run);
+  if (nested) places.push({ at: NEST, egg: nested });
+  const far = (p: Point) => Math.hypot(p.x - from.x, p.y - from.y);
+  return places.sort((a, b) => far(a.at) - far(b.at))[0] ?? { at: NEST };
 }
 
 function take(goblin: Goblin, egg: Goblin['egg'], events: RunEvent[]) {

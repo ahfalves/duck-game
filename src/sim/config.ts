@@ -8,3 +8,5 @@ export const GOBLIN = { speed: 55, radius: 16, spawnEvery: 1.8, fastestSpawnEver
 export const FEATHER = { speed: 420, every: 0.35, radius: 6 };
 
 export const NEST = { x: WORLD.width / 2, y: 585 };
+
+export const EGG = { fallSpeed: 220, landsAt: 500, pickUpReach: 28, nestReach: 30, carrySlowdown: 0.6 };

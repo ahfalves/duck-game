@@ -1,11 +1,12 @@
-import { GOOSE, WORLD } from './config';
+import { EGG, GOOSE, WORLD } from './config';
 import type { Intent, Run } from './types';
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function moveGoose(run: Run, intent: Intent, dt: number) {
   const { goose } = run;
-  const reach = GOOSE.speed * dt;
+  const laden = run.eggs.some((e) => e.at === 'goose');
+  const reach = GOOSE.speed * (laden ? EGG.carrySlowdown : 1) * dt;
   let dx = 0;
   let dy = 0;
   if (intent.target) {

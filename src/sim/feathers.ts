@@ -1,4 +1,4 @@
-import { FEATHER, GOBLIN, WORLD } from './config';
+import { EGG, FEATHER, GOBLIN, WORLD } from './config';
 import type { Intent, Point, Run, RunEvent } from './types';
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -30,7 +30,11 @@ export function moveFeathers(run: Run, dt: number, events: RunEvent[]) {
     f.y += f.vy * dt;
     const hit = run.goblins.findIndex((g) => distance(g, f) < GOBLIN.radius + FEATHER.radius);
     if (hit >= 0) {
-      run.goblins.splice(hit, 1);
+      const [{ x, y, egg }] = run.goblins.splice(hit, 1);
+      if (egg) {
+        Object.assign(egg, { at: 'falling', x, y, landY: Math.max(y, EGG.landsAt) });
+        events.push({ type: 'eggDropped' });
+      }
       events.push({ type: 'goblinHit' });
       return false;
     }

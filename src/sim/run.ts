@@ -1,5 +1,5 @@
 import { GOBLIN, WORLD } from './config';
-import { newEggs } from './eggs';
+import { moveEggs, newEggs } from './eggs';
 import { moveFeathers, shoot } from './feathers';
 import { moveGoblins, spawnGoblins } from './goblins';
 import { moveGoose } from './goose';
@@ -31,6 +31,7 @@ export function step(run: Run, intent: Intent, dt: number): RunEvent[] {
   shoot(run, intent, dt, events);
   moveGoblins(run, dt, events);
   moveFeathers(run, dt, events);
+  moveEggs(run, dt, events);
   if (run.eggs.every((e) => e.at === 'lost')) {
     run.over = true;
     events.push({ type: 'gameOver' });

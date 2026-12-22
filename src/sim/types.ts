@@ -13,7 +13,7 @@ export interface Intent {
   autoFire?: boolean;
 }
 
-export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggLost' | 'gameOver' };
+export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggDropped' | 'eggRecovered' | 'eggLost' | 'gameOver' };
 
 export interface Goblin extends Point {
   id: number;
@@ -23,7 +23,9 @@ export interface Goblin extends Point {
 
 export interface Egg extends Point {
   id: number;
-  at: 'nest' | 'goblin' | 'lost';
+  /** Where a falling egg will come to rest. */
+  landY: number;
+  at: 'nest' | 'goblin' | 'falling' | 'fallen' | 'goose' | 'lost';
 }
 
 export interface Feather extends Point { vx: number; vy: number }
