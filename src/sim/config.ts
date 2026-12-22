@@ -13,4 +13,4 @@ export const EGG = { fallSpeed: 220, landsAt: 500, pickUpReach: 28, nestReach: 3
 
 export const FLIGHT = { lasts: 2, recharge: 6, speedUp: 1.6, ceiling: 40, landingSpeed: 500, catchReach: 32 };
 
-export const STUN = { lasts: 1, immunity: 1, reach: 26 };
+export const STUN = { lasts: 0.5, immunity: 2, reach: 26 };

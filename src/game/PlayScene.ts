@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { FLIGHT, WORLD } from '../sim/config';
 import { createRun, step, type Intent, type Point, type Run } from '../sim/run';
 import { drawBackground, drawRun } from './draw';
+import { listenToKeys } from './keys';
 
 const BUTTON = { x: 318, y: 520, r: 30 };
 
@@ -12,7 +13,7 @@ export class PlayScene extends Phaser.Scene {
   private hud!: Phaser.GameObjects.Graphics;
   private eggText!: Phaser.GameObjects.Text;
   private overText!: Phaser.GameObjects.Text;
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+  private keys = listenToKeys(window);
   private touch = window.matchMedia('(pointer: coarse)').matches;
   private drag?: { id: number; from: Point; goose: Point };
   private target?: Point;
@@ -31,7 +32,6 @@ export class PlayScene extends Phaser.Scene {
     this.eggText = this.add.text(12, 10, '', { ...style, fontSize: '18px' });
     this.add.text(BUTTON.x, BUTTON.y, 'FLY', { ...style, fontSize: '16px' }).setOrigin(0.5).setDepth(1);
     this.overText = this.add.text(WORLD.width / 2, 260, '', { ...style, fontSize: '26px' }).setOrigin(0.5);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,LEFT,DOWN,RIGHT,SPACE') as PlayScene['keys'];
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', this.down, this);
     this.input.on('pointermove', this.move, this);
@@ -51,16 +51,16 @@ export class PlayScene extends Phaser.Scene {
     this.touch = p.wasTouch;
     if (this.run.over) {
       if (this.overFor > 0.8) this.restart();
-    } else if (Math.hypot(p.x - BUTTON.x, p.y - BUTTON.y) <= BUTTON.r + 8) {
+    } else if (Math.hypot(p.worldX - BUTTON.x, p.worldY - BUTTON.y) <= BUTTON.r + 8) {
       this.flightPressed = true;
     } else if (p.wasTouch && !this.drag) {
-      this.drag = { id: p.id, from: { x: p.x, y: p.y }, goose: { ...this.run.goose } };
+      this.drag = { id: p.id, from: { x: p.worldX, y: p.worldY }, goose: { ...this.run.goose } };
     }
   }
 
   private move(p: Phaser.Input.Pointer) {
     if (this.drag?.id !== p.id) return;
-    this.target = { x: this.drag.goose.x + p.x - this.drag.from.x, y: this.drag.goose.y + p.y - this.drag.from.y };
+    this.target = { x: this.drag.goose.x + p.worldX - this.drag.from.x, y: this.drag.goose.y + p.worldY - this.drag.from.y };
   }
 
   private up(p: Phaser.Input.Pointer) {
@@ -69,19 +69,16 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private intent(): Intent {
-    const k = this.keys;
-    const axis = (less: string[], more: string[]) =>
-      Number(more.some((n) => k[n].isDown)) - Number(less.some((n) => k[n].isDown));
     const mouse = this.input.mousePointer;
-    const onButton = Math.hypot(mouse.x - BUTTON.x, mouse.y - BUTTON.y) <= BUTTON.r + 8;
+    const onButton = Math.hypot(mouse.worldX - BUTTON.x, mouse.worldY - BUTTON.y) <= BUTTON.r + 8;
     const intent: Intent = {
-      move: { x: axis(['A', 'LEFT'], ['D', 'RIGHT']), y: axis(['W', 'UP'], ['S', 'DOWN']) },
+      move: this.keys.move(),
       target: this.target,
-      flight: this.flightPressed || k.SPACE.isDown,
+      flight: this.keys.takeFlight() || this.flightPressed,
       autoFire: this.touch,
     };
     if (!this.touch && mouse.leftButtonDown() && !onButton) {
-      intent.aim = { x: mouse.x, y: mouse.y };
+      intent.aim = { x: mouse.worldX, y: mouse.worldY };
       intent.shoot = true;
     }
     this.flightPressed = false;

@@ -47,6 +47,19 @@ describe('Stun', () => {
     expect(run.goose.x).toBeGreaterThan(x);
   });
 
+  it('leaves the goose free most of the time, even with a goblin on top of it', () => {
+    const run = quietRun();
+    let stunned = 0;
+    for (let frame = 0; frame < 600; frame++) {
+      run.goblins = [];
+      spawnGoblin(run, run.goose.x, run.goose.y);
+      play(run, 1 / 60);
+      if (run.stun.left > 0) stunned++;
+    }
+    expect(stunned).toBeGreaterThan(0);
+    expect(stunned / 600).toBeLessThan(0.25);
+  });
+
   it('cannot happen during Flight', () => {
     const run = quietRun();
     play(run, 1 / 60, { flight: true });
