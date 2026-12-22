@@ -11,9 +11,11 @@ export interface Intent {
   shoot?: boolean;
   /** Phones: the goose shoots by itself. */
   autoFire?: boolean;
+  /** The Flight button is pressed. */
+  flight?: boolean;
 }
 
-export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggDropped' | 'eggRecovered' | 'eggLost' | 'gameOver' };
+export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggDropped' | 'eggRecovered' | 'eggCaught' | 'eggLost' | 'flightStarted' | 'stunned' | 'gameOver' };
 
 export interface Goblin extends Point {
   id: number;
@@ -36,6 +38,10 @@ export interface Run {
   feathers: Feather[];
   eggs: Egg[];
   over: boolean;
+  /** Seconds of Flight left, and seconds until it can be used again. */
+  flight: { left: number; recharge: number };
+  /** Seconds the goose stays Stunned, and then cannot be Stunned again. */
+  stun: { left: number; immune: number };
   fireIn: number;
   spawnIn: number;
   spawnEvery: number;

@@ -10,3 +10,7 @@ export const FEATHER = { speed: 420, every: 0.35, radius: 6 };
 export const NEST = { x: WORLD.width / 2, y: 585 };
 
 export const EGG = { fallSpeed: 220, landsAt: 500, pickUpReach: 28, nestReach: 30, carrySlowdown: 0.6 };
+
+export const FLIGHT = { lasts: 2, recharge: 6, speedUp: 1.6, ceiling: 40, landingSpeed: 500, catchReach: 32 };
+
+export const STUN = { lasts: 1, immunity: 1, reach: 26 };
