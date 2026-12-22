@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { WORLD } from './sim/config';
+import { RES } from './art/paint';
 import { PlayScene } from './game/PlayScene';
 
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: WORLD.width,
-  height: WORLD.height,
-  backgroundColor: '#2b1d3a',
+  width: WORLD.width * RES,
+  height: WORLD.height * RES,
+  backgroundColor: '#231a4a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 3 },
   scene: PlayScene,
