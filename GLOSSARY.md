@@ -11,7 +11,7 @@ The player's character, who walks the ground, can take brief **Flights**, and gu
 _Avoid_: Duck, player, hero
 
 **Flight**:
-A short time the **Golden Goose** spends in the air before landing again.
+A short time the **Golden Goose** spends in the air, where it cannot be **Stunned** and can catch a **Fallen Egg**.
 _Avoid_: Jump, fly mode
 
 **Golden Feather**:
@@ -37,7 +37,7 @@ One of the three treasures the **Golden Goose** protects. Together they are the 
 _Avoid_: Life, health
 
 **Fallen Egg**:
-A **Golden Egg** dropped by a **Carrier** that was hit. It does not break, and the **Golden Goose** must go and fetch it.
+A **Golden Egg** dropped by a **Carrier** that was hit. It does not break. The **Golden Goose** catches it in **Flight** or carries it back to the **Nest**, and a **Sky Goblin** can steal it again.
 _Avoid_: Dropped item, broken egg
 
 **Lost Egg**:
@@ -55,8 +55,18 @@ A **Sky Goblin** that is holding a **Golden Egg** and flying up with it.
 _Avoid_: Thief
 
 **Boss Goblin**:
-A stronger **Sky Goblin** that arrives every fifth **Wave**.
+A much tougher **Sky Goblin** that arrives every fifth **Wave**, throws rocks that **Stun** and calls in **Regular Goblins**.
 _Avoid_: Final boss
+
+**Regular Goblin**:
+The ordinary **Sky Goblin**.
+
+**Swift Goblin**:
+A fast, fragile **Sky Goblin**.
+
+**Armored Goblin**:
+A slow **Sky Goblin** that takes more hits.
+_Avoid_: Tank
 
 ### The game
 
@@ -67,3 +77,23 @@ _Avoid_: Level, match, session
 **Wave**:
 A group of **Sky Goblins** that attacks together. Each **Wave** is harder than the one before, with no last one.
 _Avoid_: Stage, round
+
+**Power-up**:
+A temporary advantage that a **Sky Goblin** sometimes drops: **Spread Shot**, **Rapid Fire** or **Nest Shield**.
+_Avoid_: Bonus, item
+
+**Spread Shot**:
+A **Power-up** that makes the **Golden Goose** shoot several **Golden Feathers** at once.
+
+**Rapid Fire**:
+A **Power-up** that makes the **Golden Goose** shoot faster.
+
+**Nest Shield**:
+A **Power-up** that protects the **Nest** from **Sky Goblins** for a while.
+
+**Score**:
+The points of one **Run**, from defeated **Sky Goblins** and from **Golden Eggs** kept at the end of each **Wave**.
+
+**Best Score**:
+The highest **Score** reached on a device.
+_Avoid_: Leaderboard
