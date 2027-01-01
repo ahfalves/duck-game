@@ -2,16 +2,17 @@
 import type Phaser from 'phaser';
 import { NEST, WORLD } from '../sim/config';
 import { airborne } from '../sim/goose';
-import type { Egg, Feather, Point, Run } from '../sim/run';
+import type { Egg, Feather, Field, Point, Run } from '../sim/run';
 import { bakeGoblins } from '../art/goblins';
 import { bakeGoose } from '../art/goose';
 import { picture, UNIT } from '../art/paint';
 import { bakeProps } from '../art/props';
-import { bakeScenery, MILL, SUN } from '../art/scenery';
+import { bakeScenery, CHIMNEY, MILL, SUN } from '../art/scenery';
 import { Effects } from './Effects';
 import { GoblinView } from './GoblinView';
 import { GooseView } from './GooseView';
 import { Hud } from './Hud';
+import { PAINTED } from './screen';
 import { calm, DEPTH } from './stage';
 
 type Image = Phaser.GameObjects.Image;
@@ -22,7 +23,17 @@ const CLOUDS = [
   { key: 'cloud2', x: 300, y: 214, speed: 2.4, size: 0.9 },
   { key: 'cloud1', x: 200, y: 268, speed: 3.6, size: 0.85 },
   { key: 'cloud2', x: 40, y: 306, speed: 2, size: 0.8 },
-];
+  // Over the sides of the farm, for a wide window
+  { key: 'cloud0', x: -170, y: 108, speed: 4.2, size: 1.25 },
+  { key: 'cloud1', x: -330, y: 196, speed: 3.4, size: 1 },
+  { key: 'cloud2', x: -120, y: 250, speed: 2.6, size: 1 },
+  { key: 'cloud0', x: -460, y: 282, speed: 2.8, size: 0.8 },
+  { key: 'cloud0', x: 520, y: 150, speed: 4.4, size: 1.2 },
+  { key: 'cloud2', x: 440, y: 244, speed: 2.4, size: 1 },
+  { key: 'cloud1', x: 680, y: 212, speed: 3, size: 1.05 },
+  { key: 'cloud2', x: 590, y: 300, speed: 2.2, size: 0.85 },
+  { key: 'cloud1', x: 850, y: 128, speed: 3.8, size: 1 },
+].filter(({ x }) => x > PAINTED.left && x < PAINTED.right);
 
 export class FarmView {
   private goose: GooseView;
@@ -34,6 +45,8 @@ export class FarmView {
   private clouds: { image: Image; speed: number }[];
   private sails: Image;
   private sunlight: Image;
+  private vignette: Image;
+  private smoke: Image[];
   private nest: Image[];
   private nestBump = 0;
   private wasFlying = false;
@@ -52,6 +65,7 @@ export class FarmView {
     this.clouds = CLOUDS.map(({ key, x, y, speed, size }) => ({ image: picture(scene, key, x, y).setScale(UNIT * size).setAlpha(0.94).setDepth(DEPTH.clouds), speed }));
     picture(scene, 'land').setDepth(DEPTH.land);
     this.sails = picture(scene, 'sails', MILL.x, MILL.y + 4).setDepth(DEPTH.sails);
+    this.smoke = [0, 1, 2, 3].map(() => picture(scene, 'puff').setTint(0xe8b9c8).setDepth(DEPTH.clouds + 0.5));
     this.sunlight = picture(scene, 'glow', SUN.x, SUN.y + 14).setBlendMode('ADD').setDepth(DEPTH.sails + 1);
     picture(scene, 'shadow', NEST.x, NEST.y + 17).setScale(UNIT * 2.1, UNIT * 1.6).setDepth(DEPTH.shadow);
     this.nest = [
@@ -67,8 +81,13 @@ export class FarmView {
     this.effects = new Effects(scene);
     this.goose = new GooseView(scene, (x, y) => this.effects.landed(x, y));
     picture(scene, 'foreground', 0, WORLD.height + 2).setDepth(DEPTH.foreground);
-    picture(scene, 'vignette').setDepth(DEPTH.foreground + 1);
+    this.vignette = picture(scene, 'vignette', WORLD.width / 2, WORLD.height / 2).setDepth(DEPTH.foreground + 1);
     this.hud = new Hud(scene, button);
+  }
+
+  layout(field: Field) {
+    this.vignette.setDisplaySize(field.right - field.left + 20, WORLD.height + 20);
+    this.hud.layout(field);
   }
 
   private reset(run: Run) {
@@ -202,7 +221,11 @@ export class FarmView {
     this.sunlight.setScale(UNIT * (5.2 + (calm ? 0 : Math.sin(time / 1700) * 0.25))).setAlpha(0.32);
     for (const { image, speed } of this.clouds) {
       image.x += speed * dt;
-      if (image.x > WORLD.width + 75) image.x = -75;
+      if (image.x > PAINTED.right + 90) image.x = PAINTED.left - 90;
     }
+    this.smoke.forEach((puff, i) => {
+      const age = (time / 7000 + i / this.smoke.length) % 1;
+      puff.setPosition(CHIMNEY.x + age * 26 + Math.sin(age * 9 + i) * 3, CHIMNEY.y - age * 58).setScale(UNIT * (0.35 + age * 0.8)).setAlpha(Math.min(1, age * 6) * (1 - age) * 0.7);
+    });
   }
 }

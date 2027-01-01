@@ -3,12 +3,13 @@ import { moveEggs, newEggs } from './eggs';
 import { moveFeathers, shoot } from './feathers';
 import { moveGoblins, spawnGoblins } from './goblins';
 import { moveGoose, updateFlight, updateStun } from './goose';
-import type { Intent, Run, RunEvent } from './types';
+import type { Field, Intent, Run, RunEvent } from './types';
 
 export type * from './types';
 
-export function createRun(options: { random?: () => number; spawning?: boolean } = {}): Run {
+export function createRun(options: { random?: () => number; spawning?: boolean; field?: Field } = {}): Run {
   return {
+    field: options.field ?? { left: 0, right: WORLD.width },
     goose: { x: WORLD.width / 2, y: 540 },
     goblins: [],
     feathers: [],

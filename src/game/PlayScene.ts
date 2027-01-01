@@ -4,6 +4,7 @@ import { WORLD } from '../sim/config';
 import { createRun, step, type Intent, type Point, type Run } from '../sim/run';
 import { RES } from '../art/paint';
 import { FarmView } from '../view/FarmView';
+import { visibleField } from '../view/screen';
 import { listenToKeys } from './keys';
 
 const BUTTON = { x: 318, y: 520, r: 30 };
@@ -24,7 +25,6 @@ export class PlayScene extends Phaser.Scene {
 
   create() {
     // The canvas has RES pixels per world unit; the camera keeps everything else in world units.
-    this.cameras.main.setZoom(RES).centerOn(WORLD.width / 2, WORLD.height / 2);
     this.farm = new FarmView(this, BUTTON);
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', this.down, this);
@@ -32,10 +32,24 @@ export class PlayScene extends Phaser.Scene {
     this.input.on('pointerup', this.up, this);
     this.input.on('pointerupoutside', this.up, this);
     this.restart();
+    this.fitWindow();
+    window.addEventListener('resize', () => this.fitWindow());
+  }
+
+  /** Shows as much farm as the window has room for, also in the middle of a Run. */
+  private fitWindow() {
+    const field = visibleField();
+    const width = (field.right - field.left) * RES;
+    const height = WORLD.height * RES;
+    this.scale.setGameSize(width, height);
+    this.cameras.main.setSize(width, height).setZoom(RES).centerOn(WORLD.width / 2, WORLD.height / 2);
+    BUTTON.x = field.right - 42;
+    this.run.field = field;
+    this.farm.layout(field);
   }
 
   private restart() {
-    this.run = createRun();
+    this.run = createRun({ field: visibleField() });
     this.drag = this.target = undefined;
     this.overFor = 0;
   }

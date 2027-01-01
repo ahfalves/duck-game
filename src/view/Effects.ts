@@ -1,8 +1,8 @@
 /** Bursts, trails and the little creatures of the evening. */
 import type Phaser from 'phaser';
-import { WORLD } from '../sim/config';
 import { picture, UNIT } from '../art/paint';
 import type { GoblinRig } from './GoblinView';
+import { PAINTED } from './screen';
 import { calm, DEPTH } from './stage';
 
 type Emitter = Phaser.GameObjects.Particles.ParticleEmitter;
@@ -27,7 +27,7 @@ export class Effects {
     this.trail = make('spark', { speed: { min: 2, max: 16 }, lifespan: { min: 200, max: 480 }, tint: 0xffdc70, scale: { start: u * 0.75, end: 0 }, blendMode: 'ADD' }, DEPTH.feathers - 1);
 
     scene.add.particles(0, 0, 'firefly', {
-      x: { min: 0, max: WORLD.width }, y: { min: 460, max: 630 }, frequency: 420, lifespan: 4200, speedX: { min: -9, max: 9 }, speedY: { min: -12, max: 2 },
+      x: { min: PAINTED.left, max: PAINTED.right }, y: { min: 460, max: 630 }, frequency: (420 * 360) / (PAINTED.right - PAINTED.left), lifespan: 4200, speedX: { min: -9, max: 9 }, speedY: { min: -12, max: 2 },
       scale: { min: u * 0.5, max: u }, alpha: { onEmit: () => 0, onUpdate: (_p, _k, t) => Math.sin(t * Math.PI) * (0.65 + 0.35 * Math.sin(t * 40)) }, blendMode: 'ADD', advance: 4000,
     }).setDepth(DEPTH.effects - 1);
   }

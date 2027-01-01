@@ -32,7 +32,11 @@ export interface Egg extends Point {
 
 export interface Feather extends Point { vx: number; vy: number }
 
+/** The side edges of the play area. A wide window has more farm on both sides of the Nest. */
+export interface Field { left: number; right: number }
+
 export interface Run {
+  field: Field;
   goose: Point;
   goblins: Goblin[];
   feathers: Feather[];

@@ -12,7 +12,8 @@ export function spawnGoblins(run: Run, dt: number) {
   if (!run.spawning) return;
   run.spawnIn -= dt;
   if (run.spawnIn > 0) return;
-  spawnGoblin(run, WORLD.margin + run.random() * (WORLD.width - 2 * WORLD.margin), -GOBLIN.radius);
+  const { left, right } = run.field;
+  spawnGoblin(run, left + WORLD.margin + run.random() * (right - left - 2 * WORLD.margin), -GOBLIN.radius);
   run.spawnIn = run.spawnEvery;
   run.spawnEvery = Math.max(GOBLIN.fastestSpawnEvery, run.spawnEvery * GOBLIN.spawnRamp);
 }

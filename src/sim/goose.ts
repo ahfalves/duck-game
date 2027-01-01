@@ -53,7 +53,7 @@ export function moveGoose(run: Run, intent: Intent, dt: number) {
     dx *= reach / length;
     dy *= reach / length;
   }
-  goose.x = clamp(goose.x + dx, WORLD.margin, WORLD.width - WORLD.margin);
+  goose.x = clamp(goose.x + dx, run.field.left + WORLD.margin, run.field.right - WORLD.margin);
   goose.y = landing
     ? Math.min(WORLD.groundTop, goose.y + FLIGHT.landingSpeed * dt)
     : clamp(goose.y + dy, flying ? FLIGHT.ceiling : WORLD.groundTop, WORLD.groundBottom);

@@ -4,7 +4,7 @@ import type Phaser from 'phaser';
 export type Brush = CanvasRenderingContext2D;
 
 /** Canvas pixels per world unit, so that the art stays sharp on large and dense screens. */
-export const RES = Math.min(3, Math.max(2, Math.ceil((window.innerHeight * window.devicePixelRatio) / 640)));
+export const RES = Math.min(3, Math.max(2, Math.ceil((window.screen.height * window.devicePixelRatio) / 640)));
 
 /** Scale that brings a painted texture back to world units. */
 export const UNIT = 1 / RES;

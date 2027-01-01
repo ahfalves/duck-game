@@ -1,14 +1,16 @@
 /** Egg sign, FLY button and the page that closes a Run. */
 import type Phaser from 'phaser';
 import { FLIGHT, WORLD } from '../sim/config';
-import type { Point, Run } from '../sim/run';
+import type { Field, Point, Run } from '../sim/run';
 import { picture, RES, UNIT } from '../art/paint';
 import { GoblinRig } from './GoblinView';
+import { PAINTED } from './screen';
 import { DEPTH, ease } from './stage';
 
 const FONT = '"Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif';
 
 export class Hud {
+  private sign: Phaser.GameObjects.Container;
   private eggs: Phaser.GameObjects.Image[];
   private button: Phaser.GameObjects.Container;
   private charge: Phaser.GameObjects.Graphics;
@@ -20,13 +22,13 @@ export class Hud {
   private wasReady = true;
 
   constructor(private scene: Phaser.Scene, private at: Point & { r: number }) {
-    picture(scene, 'egg-sign', 62, -6).setDepth(DEPTH.hud);
-    this.eggs = [0, 1, 2].map((i) => picture(scene, 'egg', 36 + i * 26, 20).setDepth(DEPTH.hud + 1));
+    this.eggs = [0, 1, 2].map((i) => picture(scene, 'egg', (i - 1) * 26, 20));
+    this.sign = scene.add.container(62, 0, [picture(scene, 'egg-sign', 0, -6), ...this.eggs]).setDepth(DEPTH.hud);
 
     this.charge = scene.add.graphics();
     this.button = scene.add.container(at.x, at.y, [picture(scene, 'fly-button'), this.charge, this.text(0, 14, 'FLY', 11, '#fff1c8')]).setDepth(DEPTH.hud);
 
-    this.dim = scene.add.rectangle(WORLD.width / 2, WORLD.height / 2, WORLD.width, WORLD.height, 0x24123f).setDepth(DEPTH.page);
+    this.dim = scene.add.rectangle(WORLD.width / 2, WORLD.height / 2, PAINTED.right - PAINTED.left + 40, WORLD.height + 40, 0x24123f).setDepth(DEPTH.page);
     this.thief = new GoblinRig(scene, 0);
     this.thief.root.setPosition(0, -103).setScale(1.7);
     this.page = scene.add.container(WORLD.width / 2, 300, [
@@ -40,6 +42,12 @@ export class Hud {
 
   private text(x: number, y: number, words: string, size: number, color: string) {
     return this.scene.add.text(x, y, words, { fontFamily: FONT, fontStyle: 'bold', fontSize: `${size}px`, color, align: 'center' }).setOrigin(0.5).setResolution(RES);
+  }
+
+  /** Keeps the sign and the button at the sides of the window. */
+  layout(field: Field) {
+    this.sign.x = field.left + 62;
+    this.button.x = this.at.x;
   }
 
   update(run: Run, time: number, dt: number) {

@@ -33,6 +33,6 @@ export function moveFeathers(run: Run, dt: number, events: RunEvent[]) {
       events.push({ type: 'goblinHit' });
       return false;
     }
-    return f.x > 0 && f.x < WORLD.width && f.y > 0 && f.y < WORLD.height;
+    return f.x > run.field.left && f.x < run.field.right && f.y > 0 && f.y < WORLD.height;
   });
 }
