@@ -17,3 +17,5 @@ npm test
 | Move | WASD or arrows | drag |
 | Shoot | hold the left mouse button | automatic, straight up |
 | Flight | Space or the FLY button | FLY button |
+
+Add `?wave=5` to the address to start at a later Wave, for example to try the Boss Goblin.

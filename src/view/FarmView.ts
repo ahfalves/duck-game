@@ -2,7 +2,7 @@
 import type Phaser from 'phaser';
 import { NEST, WORLD } from '../sim/config';
 import { airborne } from '../sim/goose';
-import type { Egg, Feather, Field, Point, Run } from '../sim/run';
+import type { Egg, Feather, Field, Point, Rock, Run } from '../sim/run';
 import { bakeGoblins } from '../art/goblins';
 import { bakeGoose } from '../art/goose';
 import { picture, UNIT } from '../art/paint';
@@ -41,6 +41,7 @@ export class FarmView {
   private effects: Effects;
   private goblins = new Map<number, GoblinView>();
   private feathers = new Map<Feather, Image>();
+  private rocks = new Map<Rock, Image>();
   private eggs: { image: Image; glow: Image; shadow: Image; at: Egg['at'] }[];
   private clouds: { image: Image; speed: number }[];
   private sails: Image;
@@ -96,6 +97,8 @@ export class FarmView {
     for (const image of this.feathers.values()) image.destroy();
     this.goblins.clear();
     this.feathers.clear();
+    for (const image of this.rocks.values()) image.destroy();
+    this.rocks.clear();
     this.eggs.forEach((egg) => (egg.at = 'nest'));
     this.goose.reset(run);
     this.lastGoose = { ...run.goose };
@@ -108,6 +111,7 @@ export class FarmView {
     this.goose.update(run, time, run.over ? 0 : dt);
     this.updateGoblins(run, time, dt);
     this.updateEggs(run, time, dt);
+    this.updateRocks(run, dt);
     this.updateGooseEffects(run);
     this.updateFarm(time, dt);
     this.hud.update(run, time, dt);
@@ -138,12 +142,31 @@ export class FarmView {
       if (present.has(id)) continue;
       this.goblins.delete(id);
       if (view.goblin.egg?.at === 'lost') view.destroy();
-      else this.effects.knock(view.release(), view.x, view.y);
+      else {
+        if (view.goblin.kind === 'boss') this.effects.bossDown(view.x, view.y);
+        this.effects.knock(view.release(), view.x, view.y);
+      }
     }
     for (const goblin of run.goblins) {
       let view = this.goblins.get(goblin.id);
       if (!view) this.goblins.set(goblin.id, (view = new GoblinView(this.scene, goblin)));
-      view.update(time, dt);
+      if (view.update(time, dt)) this.effects.struck(view.x, view.y);
+    }
+  }
+
+  private updateRocks(run: Run, dt: number) {
+    const thrown = new Set(run.rocks);
+    for (const [rock, image] of this.rocks) {
+      if (thrown.has(rock)) continue;
+      this.effects.landed(image.x, image.y);
+      image.destroy();
+      this.rocks.delete(rock);
+    }
+    for (const rock of run.rocks) {
+      let image = this.rocks.get(rock);
+      if (!image) this.rocks.set(rock, (image = picture(this.scene, 'rock').setDepth(DEPTH.feathers)));
+      image.setPosition(rock.x, rock.y);
+      if (!run.over) image.rotation += dt * 7;
     }
   }
 

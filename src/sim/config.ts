@@ -3,7 +3,48 @@ export const WORLD = { width: 360, height: 640, margin: 20, groundTop: 470, grou
 
 export const GOOSE = { speed: 190 };
 
-export const GOBLIN = { speed: 55, radius: 16, spawnEvery: 1.8, fastestSpawnEvery: 0.7, spawnRamp: 0.97 };
+/** `speed` is a multiple of GOBLIN.speed; `hits` is how many Golden Feathers it takes. */
+export const GOBLIN = {
+  speed: 55,
+  regular: { radius: 16, speed: 1, hits: 1 },
+  swift: { radius: 13, speed: 1.7, hits: 1 },
+  armored: { radius: 19, speed: 0.65, hits: 3 },
+};
+
+/** Difficulty: how Waves grow. */
+export const WAVE = {
+  breather: 3,
+  first: 5,
+  more: 2,
+  most: 30,
+  spawnEvery: 1.8,
+  spawnRamp: 0.9,
+  fastestSpawnEvery: 0.65,
+  speedRamp: 0.06,
+  fastest: 1.7,
+  swiftFrom: 2,
+  armoredFrom: 3,
+  bossEvery: 5,
+};
+
+export const BOSS = {
+  radius: 38,
+  hits: 24,
+  moreHits: 12,
+  /** Where it hovers, and how fast it gets there and sways. */
+  height: 140,
+  speed: 55,
+  /** How far to each side of the Nest it sways. */
+  roam: 220,
+  throwEvery: 2.4,
+  fastestThrowEvery: 1.2,
+  callEvery: 6,
+  calls: 2,
+  /** It calls no more goblins while this many are about. */
+  crowd: 7,
+};
+
+export const ROCK = { speed: 220, radius: 9 };
 
 export const FEATHER = { speed: 420, every: 0.35, radius: 6 };
 

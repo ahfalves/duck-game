@@ -108,11 +108,40 @@ const HATS: ((c: Brush) => void)[] = [
 
 export const HAT_COUNT = HATS.length;
 
+/** A cooking pot for a helmet: the mark of an Armored Goblin. */
+function pot(c: Brush) {
+  shape(c, () => c.roundRect(-20, -4, 8, 4, 2), '#6f7888', 1.4);
+  shape(c, () => c.roundRect(12, -4, 8, 4, 2), '#6f7888', 1.4);
+  shape(c, () => { c.moveTo(-15, 5); c.lineTo(-13, -11); c.quadraticCurveTo(0, -16, 13, -11); c.lineTo(15, 5); c.quadraticCurveTo(0, 1, -15, 5); }, down(c, -14, 5, '#d3dbe6', '#737d90'), 1.7);
+  stroke(c, [-9, -9, -10, -2], 'rgba(255,255,255,.85)', 2);
+  for (const x of [-9, 0, 9]) oval(c, x, -0.5, 1, 1, '#4c5466');
+}
+
+/** The Boss wears a crown he did not earn. */
+function crown(c: Brush) {
+  shape(c, () => { c.moveTo(-12, 3); c.lineTo(-14, -11); c.lineTo(-6, -5); c.lineTo(0, -15); c.lineTo(6, -5); c.lineTo(14, -11); c.lineTo(12, 3); c.closePath(); }, down(c, -15, 3, '#fff2a8', '#e59a25'), 1.5);
+  oval(c, 0, -2, 2.4, 2.4, '#d63a4a', 0.8);
+}
+
+/** A speed band with streaming tails: a Swift Goblin. */
+function band(c: Brush) {
+  stroke(c, [9, 1, 18, -3, 21, 3], '#e2403f', 3);
+  stroke(c, [9, 1, 16, 5, 20, 9], '#e2403f', 3);
+  shape(c, () => { c.moveTo(-13, 1); c.quadraticCurveTo(0, -8, 13, 1); c.lineTo(12, 4); c.quadraticCurveTo(0, -3, -12, 4); c.closePath(); }, '#f2574a', 1.3);
+}
+
+function rock(c: Brush) {
+  shape(c, () => { c.moveTo(-9, -2); c.lineTo(-4, -9); c.lineTo(5, -8); c.lineTo(10, -1); c.lineTo(6, 8); c.lineTo(-5, 9); c.closePath(); }, down(c, -9, 9, '#c3b4c4', '#6a566f'), 1.7);
+  stroke(c, [-4, -3, 0, 0, 5, -2], 'rgba(67,32,60,.5)', 1.2);
+}
+
 export function bakeGoblins(scene: Phaser.Scene) {
   bake(scene, 'goblin-ear', { w: 38, h: 28, px: 5, py: 17 }, ear);
   for (const mood of ['sly', 'glee', 'oof'] as Mood[]) bake(scene, `goblin-${mood}`, { w: 34, h: 28, px: 17, py: 15 }, (c) => head(c, mood));
   bake(scene, 'goblin-body', { w: 22, h: 20, px: 11, py: 6 }, body);
   bake(scene, 'goblin-leg', { w: 14, h: 18, px: 6, py: 4 }, (c) => limb(c, true));
   bake(scene, 'goblin-arm', { w: 12, h: 18, px: 6, py: 4 }, (c) => limb(c, false));
+  for (const [key, paint] of [['pot', pot], ['crown', crown], ['band', band]] as const) bake(scene, `goblin-${key}`, { w: 46, h: 30, px: 22, py: 18 }, paint);
+  bake(scene, 'rock', { w: 24, h: 24 }, rock);
   HATS.forEach((hat, i) => bake(scene, `goblin-hat${i}`, { w: 46, h: 26, px: 22, py: 18 }, hat));
 }
