@@ -41,3 +41,33 @@ describe('stealing Golden Eggs', () => {
     expect(run.goose.x).toBe(x);
   });
 });
+
+describe('goblins with nothing to steal', () => {
+  const emptyNest = () => {
+    const run = quietRun();
+    run.eggs.forEach((e, i) => (e.at = i ? 'lost' : 'goose'));
+    run.goose = { x: 30, y: 480 };
+    return run;
+  };
+
+  it('keep moving instead of standing on the empty Nest', () => {
+    const run = emptyNest();
+    const goblins = [spawnGoblin(run, NEST.x, NEST.y), spawnGoblin(run, NEST.x, NEST.y)];
+    play(run, 5);
+    const before = goblins.map((g) => g.x);
+    play(run, 1);
+    goblins.forEach((g, i) => expect(Math.abs(g.x - before[i])).toBeGreaterThan(5));
+    expect(Math.hypot(goblins[0].x - goblins[1].x, goblins[0].y - goblins[1].y)).toBeGreaterThan(10);
+  });
+
+  it('go after an egg as soon as it is dropped, however far from the Nest', () => {
+    const run = emptyNest();
+    Object.assign(run.eggs[0], { at: 'falling', x: 340, y: 60, landY: 500 });
+    run.goose = { x: 30, y: 600 };
+    const goblin = spawnGoblin(run, NEST.x, NEST.y);
+    play(run, 1);
+    expect(goblin.x).toBeGreaterThan(NEST.x + 30);
+    play(run, 5);
+    expect(goblin.egg).toBe(run.eggs[0]);
+  });
+});

@@ -10,7 +10,7 @@ Settled with Alex on 2026-12-22. Terms are defined in [GLOSSARY.md](../GLOSSARY.
 - **Goblins:** Regular, Swift, Armored, and the Boss Goblin (many hits, throws rocks, calls Regular Goblins).
 - **Power-ups:** temporary Spread Shot, Rapid Fire, Nest Shield.
 - **Score:** points per goblin, a bonus per egg kept at the end of a Wave, Best Score saved on the device.
-- **Screen:** portrait phone first. Auto-fire on phones; mouse aim on desktop; Space for Flight.
+- **Screen:** portrait phone first. On a computer the farm, and the play area with it, widens to fill the window. Auto-fire on phones; mouse aim on desktop; Space for Flight.
 - **Theme:** storybook farm at dusk, goblins more funny than scary.
 - **Languages:** pt-BR and en-US, following the browser, with a switch button. Code and docs in English.
 - **Art and sound:** made in code, no external files for now.
