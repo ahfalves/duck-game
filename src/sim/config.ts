@@ -16,12 +16,12 @@ export const WAVE = {
   breather: 3,
   first: 5,
   more: 2,
-  most: 30,
+  most: 60,
   spawnEvery: 1.8,
   spawnRamp: 0.9,
-  fastestSpawnEvery: 0.65,
-  speedRamp: 0.06,
-  fastest: 1.7,
+  fastestSpawnEvery: 0.4,
+  speedRamp: 0.07,
+  fastest: 2.5,
   swiftFrom: 2,
   armoredFrom: 3,
   bossEvery: 5,
@@ -43,6 +43,9 @@ export const BOSS = {
   /** It calls no more goblins while this many are about. */
   crowd: 7,
 };
+
+/** Goblins with nothing to steal pace this far to each side of the Nest. */
+export const PROWL = { range: 120, speed: 0.7 };
 
 export const ROCK = { speed: 220, radius: 9 };
 

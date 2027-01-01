@@ -26,6 +26,8 @@ export interface Goblin extends Point {
   hits: number;
   /** The Boss only: seconds until it throws and calls, and which way it sways. */
   boss?: { throwIn: number; callIn: number; sway: number };
+  /** Which way it paces when there is nothing to steal. */
+  pace: number;
   /** The egg a Carrier is holding. */
   egg?: Egg;
 }
