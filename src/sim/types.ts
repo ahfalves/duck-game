@@ -15,10 +15,19 @@ export interface Intent {
   flight?: boolean;
 }
 
-export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggDropped' | 'eggRecovered' | 'eggCaught' | 'eggLost' | 'flightStarted' | 'stunned' | 'gameOver' };
+export type RunEvent = { type: 'shot' | 'goblinHit' | 'eggTaken' | 'eggDropped' | 'eggRecovered' | 'eggCaught' | 'eggLost' | 'flightStarted' | 'stunned' | 'waveStarted' | 'waveCleared' | 'bossArrived' | 'bossDown' | 'rockThrown' | 'gameOver' };
+
+export type GoblinKind = 'regular' | 'swift' | 'armored' | 'boss';
 
 export interface Goblin extends Point {
   id: number;
+  kind: GoblinKind;
+  /** Hits it can still take. */
+  hits: number;
+  /** The Boss only: seconds until it throws and calls, and which way it sways. */
+  boss?: { throwIn: number; callIn: number; sway: number };
+  /** Which way it paces when there is nothing to steal. */
+  pace: number;
   /** The egg a Carrier is holding. */
   egg?: Egg;
 }
@@ -35,12 +44,18 @@ export interface Feather extends Point { vx: number; vy: number }
 /** The side edges of the play area. A wide window has more farm on both sides of the Nest. */
 export interface Field { left: number; right: number }
 
+/** A rock thrown by the Boss Goblin. */
+export interface Rock extends Point { vx: number; vy: number }
+
 export interface Run {
   field: Field;
   goose: Point;
   goblins: Goblin[];
   feathers: Feather[];
   eggs: Egg[];
+  rocks: Rock[];
+  /** The Wave number, the goblins still to arrive, and seconds of breather left. */
+  wave: { number: number; queue: GoblinKind[]; rest: number };
   over: boolean;
   /** Seconds of Flight left, and seconds until it can be used again. */
   flight: { left: number; recharge: number };
@@ -48,7 +63,6 @@ export interface Run {
   stun: { left: number; immune: number };
   fireIn: number;
   spawnIn: number;
-  spawnEvery: number;
   nextId: number;
   random: () => number;
   spawning: boolean;

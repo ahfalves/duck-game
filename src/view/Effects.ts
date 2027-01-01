@@ -74,5 +74,7 @@ export class Effects {
   tookOff(x: number, y: number) { this.dust.explode(10, x, y + 20); this.down.explode(5, x, y); this.ring(x, y + 16, 1.2); }
   landed(x: number, y: number) { this.dust.explode(9, x, y); }
   step(x: number, y: number) { this.dust.explode(1, x, y); }
+  struck(x: number, y: number) { this.sparks.explode(4, x, y); }
+  bossDown(x: number, y: number) { this.sparks.explode(40, x, y); this.stars.explode(14, x, y); this.down.explode(16, x, y); this.ring(x, y, 3.5); this.shake(0.012, 420); }
   glint(x: number, y: number) { this.trail.explode(1, x, y); }
 }

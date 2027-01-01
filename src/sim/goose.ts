@@ -1,5 +1,5 @@
-import { EGG, FLIGHT, GOOSE, STUN, WORLD } from './config';
-import type { Intent, Run, RunEvent } from './types';
+import { EGG, FLIGHT, GOOSE, ROCK, STUN, WORLD } from './config';
+import type { Intent, Point, Run, RunEvent } from './types';
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -26,7 +26,11 @@ export function updateStun(run: Run, dt: number, events: RunEvent[]) {
     if (stun.left === 0) stun.immune = STUN.immunity;
   } else if (stun.immune > 0) {
     stun.immune = Math.max(0, stun.immune - dt);
-  } else if (!airborne(run) && run.goblins.some((g) => Math.hypot(g.x - goose.x, g.y - goose.y) < STUN.reach)) {
+  } else if (!airborne(run)) {
+    const near = (p: Point, reach: number) => Math.hypot(p.x - goose.x, p.y - goose.y) < reach;
+    const rock = run.rocks.findIndex((r) => near(r, STUN.reach + ROCK.radius));
+    if (rock >= 0) run.rocks.splice(rock, 1);
+    else if (!run.goblins.some((g) => near(g, STUN.reach))) return;
     stun.left = STUN.lasts;
     events.push({ type: 'stunned' });
   }

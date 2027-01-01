@@ -49,7 +49,9 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private restart() {
-    this.run = createRun({ field: visibleField() });
+    // ?wave=5 in the address starts there, to try a later Wave or the Boss.
+    const wave = Math.max(1, Math.floor(Number(new URLSearchParams(window.location.search).get('wave')) || 1));
+    this.run = createRun({ wave, field: visibleField() });
     this.drag = this.target = undefined;
     this.overFor = 0;
   }
